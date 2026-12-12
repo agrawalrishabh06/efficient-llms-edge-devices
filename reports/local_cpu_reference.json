@@ -1,0 +1,211 @@
+{
+  "report_type": "local_pytorch_reference",
+  "disclaimer": "Local CPU reference measurements on TinyTransformerLM produced by running this repository. These figures are not the IEEE ICMLAS 2025 published abstract benchmarks.",
+  "command": "benchmark",
+  "command_line": "edge-llm benchmark --config configs/default_edge_config.yaml --seed 0 --output-json reports/local_cpu_reference.json",
+  "seed": 0,
+  "sparsity": 0.5,
+  "resolved_config": {
+    "seed": 0,
+    "teacher": {
+      "vocab_size": 64,
+      "d_model": 64,
+      "n_heads": 4,
+      "n_layers": 2,
+      "d_ff": 128,
+      "max_seq_len": 32,
+      "dropout": 0.0
+    },
+    "student": {
+      "vocab_size": 64,
+      "d_model": 32,
+      "n_heads": 4,
+      "n_layers": 1,
+      "d_ff": 64,
+      "max_seq_len": 32,
+      "dropout": 0.0
+    },
+    "data": {
+      "n_samples": 128,
+      "seq_len": 16,
+      "pattern": "arithmetic"
+    },
+    "pruning": {
+      "method": "global",
+      "sparsity": 0.5,
+      "structured_n": 2,
+      "structured_dim": 0
+    },
+    "quantization": {
+      "mode": "weight_only_int8"
+    },
+    "distillation": {
+      "temperature": 2.0,
+      "alpha": 0.5,
+      "lr": 0.01,
+      "epochs": 2,
+      "batch_size": 32,
+      "max_grad_norm": 1.0
+    },
+    "benchmark": {
+      "warmup": 3,
+      "iters": 20,
+      "batch_size": 4
+    }
+  },
+  "environment": {
+    "python": "3.12.3",
+    "implementation": "CPython",
+    "torch": "2.15.0+cpu",
+    "platform": "Linux-6.12.115+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cpu_count": 4,
+    "torch_num_threads": 4,
+    "executable": "/usr/bin/python3"
+  },
+  "published_icmlas_2025_abstract": {
+    "source": "IEEE ICMLAS 2025 abstract",
+    "doi": "10.1109/ICMLAS64557.2025.10968787",
+    "url": "https://ieeexplore.ieee.org/abstract/document/10968787/",
+    "authors": [
+      "Rishabh Agrawal",
+      "Himanshu Kumar",
+      "Shashikant Reddy Lnu"
+    ],
+    "title": "Efficient LLMs for Edge Devices: Pruning, Quantization, and Distillation Techniques",
+    "pruning": {
+      "size_reduction": "up to 60%",
+      "size_before_mb": 500,
+      "size_after_mb": 200,
+      "accuracy": 0.895,
+      "accuracy_display": "89.5%",
+      "inference_latency_ms": 125
+    },
+    "quantization": {
+      "memory_reduction": "50%",
+      "memory_before_mb": 500,
+      "memory_after_mb": 250,
+      "accuracy": 0.912,
+      "accuracy_display": "91.2%",
+      "latency_before_ms": 150,
+      "latency_after_ms": 110
+    },
+    "knowledge_distillation": {
+      "student_size_mb": 250,
+      "training_time_before_hours": 30,
+      "training_time_after_hours": 15,
+      "teacher_correctness": 0.85,
+      "teacher_correctness_display": "85.0% of teacher correctness"
+    }
+  },
+  "local_results": [
+    {
+      "name": "Teacher FP32",
+      "num_parameters": 77312,
+      "active_parameters": 76096,
+      "sparsity": 0.0,
+      "size_fp32_mb": 0.309248,
+      "size_sparse_mb": 0.304384,
+      "size_serialized_mb": 0.321542,
+      "latency_mean_ms": 0.41699335,
+      "latency_p50_ms": 0.4150415,
+      "latency_p95_ms": 0.43851225000000005,
+      "loss": 4.182926416397095,
+      "perplexity": 65.55742108563162,
+      "token_accuracy": 0.0126953125,
+      "notes": "Uncompressed FP32 teacher on synthetic sequences."
+    },
+    {
+      "name": "Teacher pruned",
+      "num_parameters": 77312,
+      "active_parameters": 41280,
+      "sparsity": 0.5,
+      "size_fp32_mb": 0.309248,
+      "size_sparse_mb": 0.16512,
+      "size_serialized_mb": 0.321542,
+      "latency_mean_ms": 0.4197889999999999,
+      "latency_p50_ms": 0.413988,
+      "latency_p95_ms": 0.4463031,
+      "loss": 4.180265426635742,
+      "perplexity": 65.3832053552793,
+      "token_accuracy": 0.01416015625,
+      "notes": "global pruning of the FP32 teacher at sparsity target 0.50. Read Sparse MB for the sparse-effective footprint."
+    },
+    {
+      "name": "Teacher INT8",
+      "num_parameters": 77312,
+      "active_parameters": 75507,
+      "sparsity": 0.008458754595588236,
+      "size_fp32_mb": 0.313088,
+      "size_sparse_mb": 0.098739,
+      "size_serialized_mb": 0.119147,
+      "latency_mean_ms": 0.49305804999999997,
+      "latency_p50_ms": 0.4917075,
+      "latency_p95_ms": 0.5224336,
+      "loss": 4.1829142570495605,
+      "perplexity": 65.5566239550115,
+      "token_accuracy": 0.0126953125,
+      "notes": "weight_only_int8 quantization of a fresh FP32 teacher copy. Read Serialized MB for the checkpoint footprint."
+    },
+    {
+      "name": "Student distilled",
+      "num_parameters": 13728,
+      "active_parameters": 13728,
+      "sparsity": 0.0,
+      "size_fp32_mb": 0.054912,
+      "size_sparse_mb": 0.054912,
+      "size_serialized_mb": 0.062061,
+      "latency_mean_ms": 0.21354785,
+      "latency_p50_ms": 0.2078375,
+      "latency_p95_ms": 0.232136,
+      "loss": 2.1603699922561646,
+      "perplexity": 8.674346505836956,
+      "token_accuracy": 1.0,
+      "notes": "Student after knowledge distillation, before pruning or INT8."
+    },
+    {
+      "name": "Student distilled+pruned",
+      "num_parameters": 13728,
+      "active_parameters": 8608,
+      "sparsity": 0.5,
+      "size_fp32_mb": 0.054912,
+      "size_sparse_mb": 0.034432,
+      "size_serialized_mb": 0.062061,
+      "latency_mean_ms": 0.21697915,
+      "latency_p50_ms": 0.2105275,
+      "latency_p95_ms": 0.2391068,
+      "loss": 2.1977548599243164,
+      "perplexity": 9.00477380891488,
+      "token_accuracy": 1.0,
+      "notes": "Distilled student after pruning and before INT8."
+    },
+    {
+      "name": "Student distill\u2192prune\u2192INT8",
+      "num_parameters": 13728,
+      "active_parameters": 8608,
+      "sparsity": 0.5,
+      "size_fp32_mb": 0.056064,
+      "size_sparse_mb": 0.020224,
+      "size_serialized_mb": 0.033822,
+      "latency_mean_ms": 0.24824785,
+      "latency_p50_ms": 0.246778,
+      "latency_p95_ms": 0.26354845,
+      "loss": 2.197703003883362,
+      "perplexity": 9.004306869102388,
+      "token_accuracy": 1.0,
+      "notes": "Combined edge pipeline: distill, then prune, then quantize."
+    }
+  ],
+  "distillation_local": {
+    "training_time_s": 0.03920526999991125,
+    "loss_curve": [
+      1.911110758781433,
+      1.4371845424175262
+    ],
+    "final_loss": 1.4371845424175262,
+    "epochs": 2,
+    "perplexity": 8.674346505836956,
+    "token_accuracy": 1.0
+  }
+}

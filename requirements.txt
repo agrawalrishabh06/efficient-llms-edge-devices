@@ -1,0 +1,7 @@
+# Runtime dependencies for the edge-llm reference package.
+# Install a CPU PyTorch wheel first when you do not need CUDA:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   python -m pip install -r requirements.txt
+torch
+numpy
+pyyaml
