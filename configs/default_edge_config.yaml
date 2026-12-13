@@ -1,0 +1,50 @@
+# Default CPU reference configuration for TinyTransformerLM.
+# These settings are for the local edge-llm benchmark. They are not the
+# model or hardware setup behind the IEEE ICMLAS 2025 abstract numbers.
+
+seed: 0
+
+teacher:
+  vocab_size: 64
+  d_model: 64
+  n_heads: 4
+  n_layers: 2
+  d_ff: 128
+  max_seq_len: 32
+  dropout: 0.0
+
+student:
+  vocab_size: 64
+  d_model: 32
+  n_heads: 4
+  n_layers: 1
+  d_ff: 64
+  max_seq_len: 32
+  dropout: 0.0
+
+data:
+  n_samples: 128
+  seq_len: 16
+  pattern: arithmetic
+
+pruning:
+  method: global
+  sparsity: 0.5
+  structured_n: 2
+  structured_dim: 0
+
+quantization:
+  mode: weight_only_int8
+
+distillation:
+  temperature: 2.0
+  alpha: 0.5
+  lr: 0.01
+  epochs: 2
+  batch_size: 32
+  max_grad_norm: 1.0
+
+benchmark:
+  warmup: 3
+  iters: 20
+  batch_size: 4
